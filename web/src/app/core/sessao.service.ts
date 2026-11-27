@@ -14,10 +14,22 @@ export interface Administrador {
 
 type RespostaLogin = { token: string; admin: Administrador } | { precisa_codigo: true; desafio: string };
 
-/** Produto (SaaS) configurado no portal. A chave é também o caminho das telas dele (ex.: /barbearia). */
+/**
+ * Produto (SaaS, um nicho) configurado no portal (api/config/produtos.php). A chave é também o caminho
+ * das telas dele (ex.: /barbearia, /massagista).
+ */
 export interface Produto {
   chave: string;
+  /** Nome no menu (ex.: Barbearias, Massagistas). */
   nome: string;
+  /** Caminho da lista de clientes na API do produto e chave da lista no JSON (ex.: barbearias, espacos). */
+  recurso: string;
+  /** Chave do cliente no JSON da resposta do cadastro (ex.: barbearia, espaco). */
+  item: string;
+  /** Como o produto chama o cliente (ex.: barbearia/barbearias, espaço/espaços) e se a palavra é feminina. */
+  singular: string;
+  plural: string;
+  feminino: boolean;
 }
 
 const CHAVE_TOKEN = 'portal.token';

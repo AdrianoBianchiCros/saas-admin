@@ -1,7 +1,7 @@
 # Portal Admin — ABianchi Tech
 
-Área única do administrador para todos os SaaS da ABianchi Tech: `https://app.abianchitech.com/saas/admin`.
-Um login só; no menu aparece cada produto (Barbearia, e depois Clínica etc.) com os clientes, contratos e prazos de acesso.
+Área única do administrador para todos os SaaS (marca Rossum; antes ABianchi Tech): `https://app.rossum.com.br/saas/admin`.
+Um login só; no menu do topo aparece cada nicho (Barbearias, Massagistas e os próximos) com os clientes, contratos e prazos de acesso.
 
 | Pasta | O que é |
 |---|---|
@@ -18,7 +18,7 @@ Um login só; no menu aparece cada produto (Barbearia, e depois Clínica etc.) c
 - Testado de ponta a ponta no PC, com a Barbearia local: cadastro com contrato anexado, senha provisória do dono,
   download do contrato e erros de validação vindos da Barbearia.
 
-- **13/11/2026 — no ar** em `https://app.abianchitech.com/saas/admin`, publicado pelo GitHub Actions
+- **13/11/2026 — no ar** em `https://app.rossum.com.br/saas/admin`, publicado pelo GitHub Actions
   (repositório `AdrianoBianchiCros/saas-admin`). A primeira publicação revelou que o workflow da Barbearia supunha o
   sistema já instalado; aqui ele cria `bootstrap/cache` e `storage` e tolera o `artisan` ausente na primeira vez.
 
@@ -32,12 +32,22 @@ Um login só; no menu aparece cada produto (Barbearia, e depois Clínica etc.) c
   `cd /home4/adri0667/saas/admin && /opt/cpanel/ea-php83/root/usr/bin/php artisan admin:desligar-duas-etapas SEU@EMAIL`;
   entra só com e-mail e senha e ativa de novo.
 
+- **27/11/2026 — Massagistas no portal e telas genéricas por nicho.** As telas da Barbearia viraram telas de
+  **qualquer produto** (`web/src/app/paginas/produto/`, rotas `/:produto`, `/:produto/novo` e `/:produto/:id`): o menu
+  do topo e os textos vêm de `api/config/produtos.php` (nome no menu, caminho da API e como o nicho chama o cliente,
+  com a concordância: "Nova barbearia" / "Novo espaço"). Entrou o nicho **Massagistas** (`/massagista`, clientes =
+  espaços, API `.../saas/massagista/api/admin/espacos`). O Início soma os clientes de todos os nichos. Domínio trocado
+  para `app.rossum.com.br`. Testado no PC com a Barbearia e a Massagista locais (lista dos dois, cadastro, detalhe,
+  suspender e reativar de um espaço pelo portal). Testes: 19 da API e 6 do painel.
+  **Falta no servidor:** conta de serviço na Massagista e as linhas `MASSAGISTA_*` no `.env` do portal; trocar
+  `BARBEARIA_URL` para o domínio novo (veja "Incluir um nicho novo").
+
 ## O que falta
 
 - ⬜ Criar o seu administrador no servidor (`admin:criar`, passo 6 abaixo) e testar a Barbearia pelo portal no navegador.
 - ⬜ Deixar o repositório `saas-admin` privado (está público).
-- ⬜ Clínica: quando o SaaS existir, incluir em `api/config/produtos.php`, criar `web/src/app/paginas/clinica/`,
-  as rotas em `app.routes.ts` e a linha em `clientesPorProduto` (`paginas/inicio.ts`).
+- ⬜ Trazer para o portal o que a área de administrador dos sistemas ganhou depois de 13/11: busca pelo CNPJ,
+  contrato gerado em PDF, taxa de instalação, confirmar Pix das faturas e excluir cliente (hoje só no `/painel/admin` de cada sistema).
 - ⬜ Desativar o `/painel/admin` antigo da Barbearia (redirecionar para o portal) quando o portal estiver no ar.
 - ⬜ Tela para ver o registro de ações (`registros`): hoje só fica gravado no banco.
 
@@ -59,14 +69,30 @@ Navegador ──► /saas/admin/api/produtos/barbearia/barbearias ──► Port
   fica na tabela `registros` do portal (administrador, produto, ação e resultado).
 - O portal só repassa para `/api/admin/...` do produto e nunca para `auth/` (o login do produto é só dele).
 
-### Incluir um produto novo (ex.: Clínica)
+### Incluir um nicho novo (ex.: Clínica)
 
-1. No produto: ter a API de administrador em `/api/admin/...` (mesmo modelo da Barbearia) e criar a conta de serviço:
-   `php artisan admin:criar portal@abianchitech.com "Portal Admin"`.
-2. `api/config/produtos.php`: novo bloco com `nome`, `url`, `email`, `senha` lendo do `.env` (`CLINICA_URL`,
-   `CLINICA_ADMIN_EMAIL`, `CLINICA_ADMIN_SENHA`). Produto sem `url` não aparece no menu.
-3. `web/src/app/paginas/clinica/`: serviço apontando para `${environment.apiUrl}/produtos/clinica` e as telas.
-4. Rotas em `web/src/app/app.routes.ts` (caminho = chave do produto) e a linha em `clientesPorProduto` de `paginas/inicio.ts`.
+Não precisa mexer nas telas: elas são as mesmas para todos os nichos.
+
+1. No sistema novo: ter a API de administrador em `/api/admin/...` (mesmo modelo da Barbearia e da Massagista) e criar
+   a conta de serviço no servidor: `php artisan admin:criar portal@rossum.com.br "Portal Admin"` (anote a senha).
+2. `api/config/produtos.php`: copiar um bloco e ajustar `nome` (o que aparece no menu), `recurso` e `item` (caminho
+   da lista na API e chave do cliente no JSON) e `cliente` (singular, plural e se é palavra feminina), lendo
+   `CLINICA_URL`, `CLINICA_ADMIN_EMAIL`, `CLINICA_ADMIN_SENHA` do `.env`.
+3. No `.env` do portal no servidor, as três linhas e depois `config:clear && config:cache`. Produto sem `url` não
+   aparece no menu.
+
+**Massagista (fazer uma vez no servidor):**
+```
+cd /home4/adri0667/saas/massagista && /opt/cpanel/ea-php83/root/usr/bin/php artisan admin:criar portal@rossum.com.br "Portal Admin"
+```
+No `.env` do portal (`/home4/adri0667/saas/admin/.env`):
+```
+BARBEARIA_URL=https://app.rossum.com.br/saas/barbearia
+MASSAGISTA_URL=https://app.rossum.com.br/saas/massagista
+MASSAGISTA_ADMIN_EMAIL=portal@rossum.com.br
+MASSAGISTA_ADMIN_SENHA='a senha do comando acima'
+```
+e `cd /home4/adri0667/saas/admin && /opt/cpanel/ea-php83/root/usr/bin/php artisan config:clear && /opt/cpanel/ea-php83/root/usr/bin/php artisan config:cache`.
 
 ## Rodar no PC
 
@@ -94,14 +120,14 @@ Testes: `cd api; php artisan test` e `cd web; npx ng test --watch=false`.
 
 | Endereço | O que é |
 |---|---|
-| `app.abianchitech.com/saas/admin` | Telas do portal (Angular) |
-| `app.abianchitech.com/saas/admin/api` | API do portal |
-| `app.abianchitech.com/saas/admin/up` | Conferência de que está no ar |
+| `app.rossum.com.br/saas/admin` | Telas do portal (Angular) |
+| `app.rossum.com.br/saas/admin/api` | API do portal |
+| `app.rossum.com.br/saas/admin/up` | Conferência de que está no ar |
 
 | Pasta no servidor (`/home4/adri0667`) | Conteúdo |
 |---|---|
 | `saas/admin` | Laravel (código, `vendor`, `.env`), fora da pasta pública |
-| `app.abianchitech.com/saas/admin` | Painel compilado + `servidor/index.php` + `servidor/.htaccess` |
+| `app.rossum.com.br/saas/admin` | Painel compilado + `servidor/index.php` + `servidor/.htaccess` |
 
 O `.htaccess` manda `/api` e `/up` para o Laravel e o resto para o painel. Não precisa de link `storage`
 (o portal não guarda arquivos: o contrato vai direto para a Barbearia) nem de cron (não há tarefas agendadas nem fila).
@@ -120,18 +146,18 @@ O workflow usa o environment `producao` (é criado sozinho na primeira execuçã
 
 1. **Banco MySQL** (cPanel › Bancos de dados MySQL): criar `adri0667_admin` e dar ao usuário `adri0667_abianchi`
    todos os privilégios nele.
-2. **Pastas:** criar `/home4/adri0667/saas/admin` e `/home4/adri0667/app.abianchitech.com/saas/admin`.
+2. **Pastas:** criar `/home4/adri0667/saas/admin` e `/home4/adri0667/app.rossum.com.br/saas/admin`.
 3. **Conta de serviço na Barbearia** (Terminal do cPanel ou SSH), anotando a senha que digitar:
    ```
-   cd /home4/adri0667/saas/barbearia && /opt/cpanel/ea-php83/root/usr/bin/php artisan admin:criar portal@abianchitech.com "Portal Admin"
+   cd /home4/adri0667/saas/barbearia && /opt/cpanel/ea-php83/root/usr/bin/php artisan admin:criar portal@rossum.com.br "Portal Admin"
    ```
 4. **`.env`** em `/home4/adri0667/saas/admin` (a partir do `api/.env.example`):
-   - `APP_NAME="Portal Admin"`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://app.abianchitech.com/saas/admin`;
+   - `APP_NAME="Portal Admin"`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://app.rossum.com.br/saas/admin`;
    - `APP_KEY`: gerar no PC com `php artisan key:generate --show` e colar;
    - `DB_CONNECTION=mysql`, `DB_HOST=localhost`, `DB_DATABASE=adri0667_admin`, `DB_USERNAME=adri0667_abianchi`,
      `DB_PASSWORD="..."` (**entre aspas**, lição da Barbearia);
-   - `FRONTEND_URL=https://app.abianchitech.com`;
-   - `BARBEARIA_URL=https://app.abianchitech.com/saas/barbearia`, `BARBEARIA_ADMIN_EMAIL=portal@abianchitech.com`,
+   - `FRONTEND_URL=https://app.rossum.com.br`;
+   - `BARBEARIA_URL=https://app.rossum.com.br/saas/barbearia`, `BARBEARIA_ADMIN_EMAIL=portal@rossum.com.br`,
      `BARBEARIA_ADMIN_SENHA='...'` (a senha do passo 3, entre aspas simples).
 5. **Primeira publicação:** rodar à mão em Actions › Publicar na HostGator › Run workflow. Ela envia o código, o
    `index.php` e o `.htaccess` e roda as migrations.
@@ -139,8 +165,8 @@ O workflow usa o environment `producao` (é criado sozinho na primeira execuçã
    ```
    cd /home4/adri0667/saas/admin && /opt/cpanel/ea-php83/root/usr/bin/php artisan admin:criar SEU@EMAIL "Seu Nome"
    ```
-7. **Conferir:** `https://app.abianchitech.com/saas/admin/up` mostra "Application up"; entrar em
-   `https://app.abianchitech.com/saas/admin` e abrir Barbearia.
+7. **Conferir:** `https://app.rossum.com.br/saas/admin/up` mostra "Application up"; entrar em
+   `https://app.rossum.com.br/saas/admin` e abrir Barbearia.
 
 PHP 8.3 e HTTPS já valem para todo o subdomínio `app` (configurados na Barbearia).
 Se o GitHub "não conseguiu abrir conexão", é o firewall da HostGator: Re-run ou esperar 30–60 min.

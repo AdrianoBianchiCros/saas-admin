@@ -1,3 +1,4 @@
+import { Vocabulario } from './paginas/produto/vocabulario';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -5,6 +6,21 @@ import { provideRouter } from '@angular/router';
 import { environment } from '../environments/environment';
 import { qrDesenho, qrMatriz } from './core/qrcode';
 import { SessaoService } from './core/sessao.service';
+
+const BARBEARIA = { chave: 'barbearia', nome: 'Barbearias', recurso: 'barbearias', item: 'barbearia', singular: 'barbearia', plural: 'barbearias', feminino: true };
+const MASSAGISTA = { chave: 'massagista', nome: 'Massagistas', recurso: 'espacos', item: 'espaco', singular: 'espaço', plural: 'espaços', feminino: false };
+
+describe('Vocabulario', () => {
+  it('concorda os textos com o jeito que cada nicho chama o cliente', () => {
+    const b = new Vocabulario(BARBEARIA);
+    const m = new Vocabulario(MASSAGISTA);
+    expect(`${b.Novo} ${b.cliente}`).toBe('Nova barbearia');
+    expect(`${m.Novo} ${m.cliente}`).toBe('Novo espaço');
+    expect(`${b.Cliente} ${b.f('suspens')}`).toBe('Barbearia suspensa');
+    expect(`${m.Cliente} ${m.f('suspens')}`).toBe('Espaço suspenso');
+    expect(`Nome ${m.do} ${m.cliente}`).toBe('Nome do espaço');
+  });
+});
 
 describe('SessaoService', () => {
   let sessao: SessaoService;
@@ -32,9 +48,9 @@ describe('SessaoService', () => {
   it('busca os produtos do menu uma vez só', () => {
     sessao.produtosCarregados().subscribe();
     sessao.produtosCarregados().subscribe();
-    http.expectOne(`${environment.apiUrl}/produtos`).flush({ produtos: [{ chave: 'barbearia', nome: 'Barbearia' }] });
+    http.expectOne(`${environment.apiUrl}/produtos`).flush({ produtos: [BARBEARIA] });
 
-    expect(sessao.produtos()).toEqual([{ chave: 'barbearia', nome: 'Barbearia' }]);
+    expect(sessao.produtos()).toEqual([BARBEARIA]);
   });
 
   it('limpa a sessão ao sair', () => {

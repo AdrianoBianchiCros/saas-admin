@@ -1,6 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { AvisoService } from '../../core/aviso.service';
-import { DadosAcesso } from './barbearia.service';
+import { DadosAcesso } from './clientes.service';
+import { Vocabulario } from './vocabulario';
 
 /** Login e senha provisória do dono, para copiar e mandar (a senha não aparece de novo). */
 @Component({
@@ -21,10 +22,11 @@ import { DadosAcesso } from './barbearia.service';
 export class CartaoAcesso {
   private readonly aviso = inject(AvisoService);
   readonly acesso = input.required<DadosAcesso>();
+  readonly vocabulario = input.required<Vocabulario>();
 
   private readonly mensagem = computed(
     () =>
-      `Seu acesso ao sistema da barbearia está liberado!\n\nEndereço: ${this.acesso().painel_url}\nE-mail: ${this.acesso().email}\nSenha provisória: ${this.acesso().senha_provisoria}\n\nPara trocar a senha, use "Esqueci a senha" na tela de entrada.`,
+      `Seu acesso ao sistema ${this.vocabulario().do} ${this.vocabulario().cliente} está liberado!\n\nEndereço: ${this.acesso().painel_url}\nE-mail: ${this.acesso().email}\nSenha provisória: ${this.acesso().senha_provisoria}\n\nPara trocar a senha, use "Esqueci a senha" na tela de entrada.`,
   );
 
   copiar(): void {

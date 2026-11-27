@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Http;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
- * Conversa com a API de administrador de um produto (Barbearia, Clínica...) usando a conta
+ * Conversa com a API de administrador de um produto (Barbearia, Massagista...) usando a conta
  * de serviço configurada em config/produtos.php. O token fica em cache e é renovado quando expira.
  */
 class Produto
@@ -24,14 +24,37 @@ class Produto
         private readonly string $url,
         private readonly ?string $email,
         private readonly ?string $senha,
+        /** Caminho da lista de clientes na API do produto e chave da lista no JSON (ex.: barbearias, espacos). */
+        public readonly string $recurso = '',
+        /** Chave do cliente no JSON da resposta do cadastro (ex.: barbearia, espaco). */
+        public readonly string $item = '',
+        /** Como o produto chama o seu cliente: singular, plural e feminino. */
+        public readonly array $cliente = [],
     ) {}
+
+    /** Dados que as telas do portal usam para montar o menu e os textos de cada produto. */
+    public function paraMenu(): array
+    {
+        return [
+            'chave' => $this->chave,
+            'nome' => $this->nome,
+            'recurso' => $this->recurso,
+            'item' => $this->item,
+            'singular' => $this->cliente['singular'] ?? 'cliente',
+            'plural' => $this->cliente['plural'] ?? 'clientes',
+            'feminino' => (bool) ($this->cliente['feminino'] ?? false),
+        ];
+    }
 
     /** Produtos com endereço configurado no .env. */
     public static function todos(): array
     {
         return collect(config('produtos'))
             ->filter(fn (array $p) => filled($p['url'] ?? null))
-            ->map(fn (array $p, string $chave) => new self($chave, $p['nome'], rtrim($p['url'], '/'), $p['email'] ?? null, $p['senha'] ?? null))
+            ->map(fn (array $p, string $chave) => new self(
+                $chave, $p['nome'], rtrim($p['url'], '/'), $p['email'] ?? null, $p['senha'] ?? null,
+                $p['recurso'] ?? "{$chave}s", $p['item'] ?? $chave, $p['cliente'] ?? [],
+            ))
             ->all();
     }
 

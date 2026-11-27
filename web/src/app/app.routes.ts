@@ -24,21 +24,22 @@ export const routes: Routes = [
         title: 'Minha conta | Administração',
         loadComponent: () => import('./paginas/minha-conta').then((m) => m.MinhaConta),
       },
-      // Barbearia: barbearias clientes, contrato e prazo de acesso.
+      // Cada produto (nicho) do menu: clientes, contrato e prazo de acesso. A chave do produto é o caminho
+      // (/barbearia, /massagista...); um nicho novo só precisa entrar em api/config/produtos.php.
       {
-        path: 'barbearia',
-        title: 'Barbearias | Administração',
-        loadComponent: () => import('./paginas/barbearia/barbearias').then((m) => m.AdminBarbearias),
+        path: ':produto',
+        title: 'Clientes | Administração',
+        loadComponent: () => import('./paginas/produto/clientes').then((m) => m.Clientes),
       },
       {
-        path: 'barbearia/nova',
-        title: 'Nova barbearia | Administração',
-        loadComponent: () => import('./paginas/barbearia/nova-barbearia').then((m) => m.NovaBarbearia),
+        path: ':produto/novo',
+        title: 'Novo cliente | Administração',
+        loadComponent: () => import('./paginas/produto/novo-cliente').then((m) => m.NovoCliente),
       },
       {
-        path: 'barbearia/:id',
-        title: 'Barbearia | Administração',
-        loadComponent: () => import('./paginas/barbearia/barbearia-detalhe').then((m) => m.BarbeariaDetalhe),
+        path: ':produto/:id',
+        title: 'Cliente | Administração',
+        loadComponent: () => import('./paginas/produto/cliente-detalhe').then((m) => m.ClienteDetalhe),
       },
     ],
   },

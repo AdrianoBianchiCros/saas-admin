@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { ControlContainer, FormsModule, NgForm } from '@angular/forms';
-import { OpcoesAdmin } from './barbearia.service';
+import { OpcoesAdmin } from './clientes.service';
 
 /** Dados de uma contratação ou renovação (preenchidos pelos campos abaixo). */
 export interface Contratacao {

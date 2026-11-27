@@ -20,8 +20,15 @@ class PortalTest extends TestCase
         parent::setUp();
 
         config(['produtos' => [
-            'barbearia' => ['nome' => 'Barbearia', 'url' => 'https://exemplo.test/saas/barbearia', 'email' => 'portal@exemplo.test', 'senha' => 'servico123'],
-            'clinica' => ['nome' => 'Clínica', 'url' => null, 'email' => null, 'senha' => null],
+            'barbearia' => [
+                'nome' => 'Barbearias', 'url' => 'https://exemplo.test/saas/barbearia', 'email' => 'portal@exemplo.test', 'senha' => 'servico123',
+                'recurso' => 'barbearias', 'item' => 'barbearia', 'cliente' => ['singular' => 'barbearia', 'plural' => 'barbearias', 'feminino' => true],
+            ],
+            'massagista' => [
+                'nome' => 'Massagistas', 'url' => 'https://exemplo.test/saas/massagista', 'email' => 'portal@exemplo.test', 'senha' => 'servico456',
+                'recurso' => 'espacos', 'item' => 'espaco', 'cliente' => ['singular' => 'espaço', 'plural' => 'espaços', 'feminino' => false],
+            ],
+            'clinica' => ['nome' => 'Clínicas', 'url' => null, 'email' => null, 'senha' => null],
         ]]);
     }
 
@@ -66,7 +73,27 @@ class PortalTest extends TestCase
 
         $this->getJson('/api/produtos')
             ->assertOk()
-            ->assertExactJson(['produtos' => [['chave' => 'barbearia', 'nome' => 'Barbearia']]]);
+            ->assertExactJson(['produtos' => [
+                ['chave' => 'barbearia', 'nome' => 'Barbearias', 'recurso' => 'barbearias', 'item' => 'barbearia', 'singular' => 'barbearia', 'plural' => 'barbearias', 'feminino' => true],
+                ['chave' => 'massagista', 'nome' => 'Massagistas', 'recurso' => 'espacos', 'item' => 'espaco', 'singular' => 'espaço', 'plural' => 'espaços', 'feminino' => false],
+            ]]);
+    }
+
+    public function test_cada_nicho_usa_a_propria_conta_de_servico_e_endereco(): void
+    {
+        $this->logar();
+        Http::fake([
+            'exemplo.test/saas/massagista/api/admin/auth/login' => Http::response(['token' => 'tok-massagista']),
+            'exemplo.test/saas/massagista/api/admin/espacos' => Http::response(['espacos' => [['id' => 3, 'nome' => 'Espaço Zen']]]),
+        ]);
+
+        $this->getJson('/api/produtos/massagista/espacos')
+            ->assertOk()->assertJsonPath('espacos.0.nome', 'Espaço Zen');
+
+        Http::assertSent(fn (RequisicaoProduto $r) => $r->url() === 'https://exemplo.test/saas/massagista/api/admin/auth/login'
+            && $r['password'] === 'servico456');
+        Http::assertSent(fn (RequisicaoProduto $r) => $r->url() === 'https://exemplo.test/saas/massagista/api/admin/espacos'
+            && $r->hasHeader('Authorization', 'Bearer tok-massagista'));
     }
 
     public function test_repassa_para_o_produto_com_a_conta_de_servico(): void
@@ -181,7 +208,7 @@ class PortalTest extends TestCase
 
         $this->getJson('/api/produtos/barbearia/barbearias')
             ->assertStatus(502)
-            ->assertJsonPath('message', 'O portal não conseguiu entrar no sistema Barbearia. Confira a conta de serviço no .env do portal.');
+            ->assertJsonPath('message', 'O portal não conseguiu entrar no sistema Barbearias. Confira a conta de serviço no .env do portal.');
     }
 
     public function test_comando_cria_administrador(): void

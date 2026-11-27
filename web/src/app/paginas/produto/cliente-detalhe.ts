@@ -1,20 +1,25 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgForm } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SITUACOES_ACESSO } from '../../core/acesso';
-import { Assinatura, BarbeariaService, DadosAcesso, DetalheBarbearia, OpcoesAdmin } from './barbearia.service';
+import { Assinatura, ClientesService, DadosAcesso, DetalheCliente, OpcoesAdmin } from './clientes.service';
+import { produtoDaRota, Vocabulario } from './vocabulario';
 import { AvisoService } from '../../core/aviso.service';
 import { errosPorCampo, mensagemDeErro } from '../../core/erros';
 import { anexarContratacao, CamposContratacao, contratacaoVazia } from './campos-contratacao';
 import { CartaoAcesso } from './cartao-acesso';
 
-/** Detalhe da barbearia: prazo de acesso, renovação, suspensão, senha do dono e histórico de contratos. */
+/** Detalhe do cliente de um produto: prazo de acesso, renovação, suspensão, senha do dono e histórico de contratos. */
 @Component({
-  selector: 'app-barbearia-detalhe',
+  selector: 'app-cliente-detalhe',
   imports: [FormsModule, RouterLink, DatePipe, CurrencyPipe, CamposContratacao, CartaoAcesso],
   template: `
-    <a class="voltar botao-link" routerLink="/barbearia">← Barbearias</a>
+    @if (naoEncontrado()) {
+      <div class="vazio">Sistema não encontrado no portal. <a class="botao-link" routerLink="/">Voltar ao início</a></div>
+    } @else if (v(); as v) {
+    <a class="voltar botao-link" [routerLink]="['/', v.p.chave]">← {{ v.p.nome }}</a>
 
     @if (b(); as b) {
       <div class="cabecalho-pagina">
@@ -29,7 +34,7 @@ import { CartaoAcesso } from './cartao-acesso';
       </div>
 
       @if (acessoGerado(); as a) {
-        <app-cartao-acesso [acesso]="a" />
+        <app-cartao-acesso [acesso]="a" [vocabulario]="v" />
       }
 
       <div class="grade-2">
@@ -45,7 +50,7 @@ import { CartaoAcesso } from './cartao-acesso';
             <p>Sem prazo definido: o acesso não vence. Use "Renovar acesso" para registrar o plano.</p>
           }
           @if (!b.ativo) {
-            <div class="alerta">Barbearia suspensa: ninguém entra no painel e o agendamento online está desligado.</div>
+            <div class="alerta">{{ v.Cliente }} {{ v.f('suspens') }}: ninguém entra no painel e o agendamento online está desligado.</div>
           }
           <div class="rodape-secao">
             @if (b.ativo) {
@@ -126,15 +131,22 @@ import { CartaoAcesso } from './cartao-acesso';
     } @else {
       <div class="vazio">Carregando…</div>
     }
+    } @else {
+      <div class="vazio">Carregando…</div>
+    }
   `,
 })
-export class BarbeariaDetalhe implements OnInit {
-  private readonly api = inject(BarbeariaService);
+export class ClienteDetalhe implements OnInit {
+  private readonly api = inject(ClientesService);
+  private readonly destroy = inject(DestroyRef);
+  private readonly produto$ = produtoDaRota();
+  protected readonly v = signal<Vocabulario | null>(null);
+  protected readonly naoEncontrado = signal(false);
   private readonly aviso = inject(AvisoService);
   private readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
   protected readonly situacoes = SITUACOES_ACESSO;
 
-  protected readonly b = signal<DetalheBarbearia | null>(null);
+  protected readonly b = signal<DetalheCliente | null>(null);
   protected readonly opcoes = signal<OpcoesAdmin | null>(null);
   protected readonly acessoGerado = signal<DadosAcesso | null>(null);
   protected readonly renovando = signal(false);
@@ -160,11 +172,23 @@ export class BarbeariaDetalhe implements OnInit {
   });
 
   ngOnInit(): void {
-    this.api.opcoes().subscribe((o) => this.opcoes.set(o));
-    this.api.barbearia(this.id).subscribe({
-      next: (b) => this.b.set(b),
-      error: (e) => this.aviso.erro(mensagemDeErro(e)),
+    this.produto$.pipe(takeUntilDestroyed(this.destroy)).subscribe((p) => {
+      this.naoEncontrado.set(!p);
+      this.v.set(p ? new Vocabulario(p) : null);
+      this.b.set(null);
+      this.acessoGerado.set(null);
+      if (!p) return;
+      this.api.opcoes(p).subscribe((o) => this.opcoes.set(o));
+      this.api.cliente(p, this.id).subscribe({
+        next: (b) => this.b.set(b),
+        error: (e) => this.aviso.erro(mensagemDeErro(e)),
+      });
     });
+  }
+
+  /** Produto da tela (as ações só aparecem depois de ele carregar). */
+  private produto() {
+    return this.v()!.p;
   }
 
   rotulo(lista: 'periodos' | 'formas_pagamento', valor: string): string {
@@ -185,7 +209,7 @@ export class BarbeariaDetalhe implements OnInit {
     }
     this.salvando.set(true);
     this.erro.set('');
-    this.api.renovar(this.id, anexarContratacao(new FormData(), this.contratacao)).subscribe({
+    this.api.renovar(this.produto(), this.id, anexarContratacao(new FormData(), this.contratacao)).subscribe({
       next: (b) => {
         this.b.set(b);
         this.renovando.set(false);
@@ -201,8 +225,9 @@ export class BarbeariaDetalhe implements OnInit {
   }
 
   suspender(): void {
-    if (!confirm('Suspender o acesso agora? Ninguém da barbearia conseguirá entrar e o agendamento online será desligado.')) return;
-    this.api.suspender(this.id).subscribe({
+    const v = this.v();
+    if (!v || !confirm(`Suspender o acesso agora? Ninguém ${v.do} ${v.cliente} conseguirá entrar e o agendamento online será desligado.`)) return;
+    this.api.suspender(v.p, this.id).subscribe({
       next: (b) => {
         this.b.set(b);
         this.aviso.sucesso('Acesso suspenso.');
@@ -212,7 +237,7 @@ export class BarbeariaDetalhe implements OnInit {
   }
 
   reativar(): void {
-    this.api.reativar(this.id).subscribe({
+    this.api.reativar(this.produto(), this.id).subscribe({
       next: (b) => {
         this.b.set(b);
         this.aviso.sucesso('Acesso reativado.');
@@ -223,14 +248,14 @@ export class BarbeariaDetalhe implements OnInit {
 
   novaSenha(): void {
     if (!confirm('Gerar uma nova senha para o dono? A senha atual deixa de valer e as sessões abertas são encerradas.')) return;
-    this.api.novaSenha(this.id).subscribe({
+    this.api.novaSenha(this.produto(), this.id).subscribe({
       next: (r) => this.acessoGerado.set(r.acesso),
       error: (e) => this.aviso.erro(mensagemDeErro(e)),
     });
   }
 
   baixarContrato(a: Assinatura): void {
-    this.api.contrato(a.id).subscribe({
+    this.api.contrato(this.produto(), a.id).subscribe({
       next: (arquivo) => {
         const url = URL.createObjectURL(arquivo);
         const link = document.createElement('a');

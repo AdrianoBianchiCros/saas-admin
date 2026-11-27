@@ -1,11 +1,11 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Observable, catchError, map, of } from 'rxjs';
+import { catchError, map, of } from 'rxjs';
 import { ResumoAcesso, SITUACOES_ACESSO } from '../core/acesso';
 import { mensagemDeErro } from '../core/erros';
 import { SessaoService } from '../core/sessao.service';
-import { BarbeariaService } from './barbearia/barbearia.service';
+import { ClientesService } from './produto/clientes.service';
 
 /** Cliente de qualquer produto, no formato usado pelo resumo. */
 interface Cliente {
@@ -93,13 +93,8 @@ const ATENCAO = ['vencendo', 'carencia', 'vencida', 'suspensa'];
 })
 export class Inicio implements OnInit {
   private readonly sessao = inject(SessaoService);
-  private readonly barbearia = inject(BarbeariaService);
+  private readonly clientes = inject(ClientesService);
   protected readonly situacoes = SITUACOES_ACESSO;
-
-  /** Como buscar os clientes de cada produto. Um produto novo entra aqui. */
-  private readonly clientesPorProduto: Record<string, () => Observable<Cliente[]>> = {
-    barbearia: () => this.barbearia.barbearias(),
-  };
 
   protected readonly resumos = signal<ResumoProduto[]>([]);
   protected readonly carregando = signal(true);
@@ -112,14 +107,14 @@ export class Inicio implements OnInit {
 
   ngOnInit(): void {
     this.sessao.produtosCarregados().subscribe((produtos) => {
-      const conhecidos = produtos.filter((p) => this.clientesPorProduto[p.chave]);
-      if (conhecidos.length === 0) {
+      if (produtos.length === 0) {
         this.carregando.set(false);
         return;
       }
-      let pendentes = conhecidos.length;
-      for (const p of conhecidos) {
-        this.clientesPorProduto[p.chave]()
+      let pendentes = produtos.length;
+      for (const p of produtos) {
+        this.clientes
+          .lista(p)
           .pipe(
             map((clientes) => ({ ...p, clientes, erro: '' })),
             catchError((e) => of({ ...p, clientes: [], erro: mensagemDeErro(e) })),

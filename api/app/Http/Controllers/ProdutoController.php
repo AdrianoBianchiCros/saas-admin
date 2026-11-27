@@ -21,7 +21,7 @@ class ProdutoController extends Controller
     {
         return response()->json([
             'produtos' => collect(Produto::todos())
-                ->map(fn (Produto $p) => ['chave' => $p->chave, 'nome' => $p->nome])
+                ->map(fn (Produto $p) => $p->paraMenu())
                 ->values(),
         ]);
     }

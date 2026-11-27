@@ -1,4 +1,4 @@
-# Portal em app.abianchitech.com/saas/admin: /api e /up vão para o Laravel; o resto é o painel Angular.
+# Portal em app.rossum.com.br/saas/admin: /api e /up vão para o Laravel; o resto é o painel Angular.
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes
