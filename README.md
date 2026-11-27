@@ -32,6 +32,15 @@ Um login só; no menu do topo aparece cada nicho (Barbearias, Massagistas e os p
   `cd /home4/adri0667/saas/admin && /opt/cpanel/ea-php83/root/usr/bin/php artisan admin:desligar-duas-etapas SEU@EMAIL`;
   entra só com e-mail e senha e ativa de novo.
 
+- **27/11/2026 — cadastro completo, igual ao dos sistemas.** O portal ganhou o que a área de administrador dos
+  sistemas tem desde 23/11: **busca pelo CNPJ** (Receita Federal, OpenCNPJ) preenchendo dados da empresa e endereço,
+  **taxa de instalação**, **"Ver contrato (PDF)"** antes de cadastrar e contrato gerado e guardado quando não há anexo,
+  "Gerar contrato (PDF)" no detalhe, dados da Receita no detalhe, **próxima fatura com "Confirmar recebimento e
+  renovar"** (Pix informado pelo dono, também sinalizado na lista) e **"Excluir"** (tira do ar e guarda os dados).
+  Campos com os nomes atuais ("Vigência do contrato", "Mensalidade"). Testado no PC pelo portal na Massagista:
+  prévia do contrato, cadastro, detalhe com fatura, contrato gerado e exclusão (a busca de CNPJ só funciona na
+  HostGator: o PHP do PC não tem os certificados).
+
 - **27/11/2026 — Massagistas no portal e telas genéricas por nicho.** As telas da Barbearia viraram telas de
   **qualquer produto** (`web/src/app/paginas/produto/`, rotas `/:produto`, `/:produto/novo` e `/:produto/:id`): o menu
   do topo e os textos vêm de `api/config/produtos.php` (nome no menu, caminho da API e como o nicho chama o cliente,
@@ -46,8 +55,6 @@ Um login só; no menu do topo aparece cada nicho (Barbearias, Massagistas e os p
 
 - ⬜ Criar o seu administrador no servidor (`admin:criar`, passo 6 abaixo) e testar a Barbearia pelo portal no navegador.
 - ⬜ Deixar o repositório `saas-admin` privado (está público).
-- ⬜ Trazer para o portal o que a área de administrador dos sistemas ganhou depois de 13/11: busca pelo CNPJ,
-  contrato gerado em PDF, taxa de instalação, confirmar Pix das faturas e excluir cliente (hoje só no `/painel/admin` de cada sistema).
 - ⬜ Desativar o `/painel/admin` antigo da Barbearia (redirecionar para o portal) quando o portal estiver no ar.
 - ⬜ Tela para ver o registro de ações (`registros`): hoje só fica gravado no banco.
 

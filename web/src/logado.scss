@@ -1166,3 +1166,12 @@ fieldset {
     padding: 8px 0;
   }
 }
+.zona-perigo {
+  margin-top: 32px;
+  border-color: var(--cor-erro);
+
+  h2 {
+    margin-top: 0;
+    color: var(--cor-erro);
+  }
+}

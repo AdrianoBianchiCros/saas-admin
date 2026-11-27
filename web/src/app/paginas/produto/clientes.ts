@@ -59,7 +59,10 @@ import { produtoDaRota, Vocabulario } from './vocabulario';
                 <tr>
                   <td><strong>{{ c.nome }}</strong><br /><small class="texto-suave">/{{ c.slug }}</small></td>
                   <td>{{ c.dono?.nome ?? '—' }}<br /><small class="texto-suave">{{ c.dono?.email }}</small></td>
-                  <td><span class="etiqueta" [class]="situacoes[c.acesso.situacao].classe">{{ situacoes[c.acesso.situacao].rotulo }}</span></td>
+                  <td>
+                    <span class="etiqueta" [class]="situacoes[c.acesso.situacao].classe">{{ situacoes[c.acesso.situacao].rotulo }}</span>
+                    @if (c.pagamento_informado) {<br /><small class="pix-informado">Pix informado: confirmar</small>}
+                  </td>
                   <td>
                     @if (c.acesso.vence_em) {
                       {{ c.acesso.vence_em + 'T12:00:00' | date: 'dd/MM/yyyy' }}
@@ -85,6 +88,9 @@ import { produtoDaRota, Vocabulario } from './vocabulario';
     } @else {
       <div class="vazio">Carregando…</div>
     }
+  `,
+  styles: `
+    .pix-informado { color: var(--color-tangerine); font-weight: 600; }
   `,
 })
 export class Clientes implements OnInit {
