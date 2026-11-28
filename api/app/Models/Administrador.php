@@ -8,7 +8,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
 /**
- * Administrador da plataforma (ABianchi Tech): entra no portal e gerencia os clientes
+ * Administrador da plataforma (Rossum): entra no portal e gerencia os clientes
  * de todos os produtos (Barbearia, Clínica...). Criado pelo comando "php artisan admin:criar".
  */
 #[Fillable(['nome', 'email', 'password', 'ativo'])]

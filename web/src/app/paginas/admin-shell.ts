@@ -18,7 +18,7 @@ const ICONES = {
   template: `
     <header class="topo-admin">
       <a class="topo-admin-marca" routerLink="/">
-        <span class="marca-icone">A</span>
+        <img class="marca-logo" src="logo-rossum.png" alt="" width="34" height="34" />
         <span><strong>Administração</strong><small>{{ plataforma.nome }}</small></span>
       </a>
       <nav>

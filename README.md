@@ -1,4 +1,4 @@
-# Portal Admin — ABianchi Tech
+# Portal Admin — Rossum
 
 Área única do administrador para todos os SaaS (marca Rossum; antes ABianchi Tech): `https://app.rossum.com.br/saas/admin`.
 Um login só; no menu do topo aparece cada nicho (Barbearias, Massagistas e os próximos) com os clientes, contratos e prazos de acesso.
@@ -31,6 +31,11 @@ Um login só; no menu do topo aparece cada nicho (Barbearias, Massagistas e os p
 - **Celular perdido:** no Terminal do cPanel,
   `cd /home4/adri0667/saas/admin && /opt/cpanel/ea-php83/root/usr/bin/php artisan admin:desligar-duas-etapas SEU@EMAIL`;
   entra só com e-mail e senha e ativa de novo.
+
+- **27/11/2026 — marca Rossum no topo.** O topo do portal mostra "Administração · Rossum" com o logo de
+  rossum.com.br (`web/public/logo-rossum.png`) no lugar do "A"; o nome vem de `core/plataforma.ts` (também na tela
+  de login). No app autenticador, as verificações em duas etapas ativadas daqui em diante aparecem como
+  "Rossum Admin" (as já ativadas continuam funcionando com o nome antigo).
 
 - **27/11/2026 — endereço pelo CEP no cadastro.** Ao completar os 8 números do CEP, o portal busca no **ViaCEP**
   (serviço público, chamado pelo navegador, como em Configurações dos sistemas) e preenche logradouro, bairro,

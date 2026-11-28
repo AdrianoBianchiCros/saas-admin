@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 class DuasEtapasController extends Controller
 {
     /** Nome que aparece na conta dentro do app autenticador. */
-    private const EMISSOR = 'ABianchi Admin';
+    private const EMISSOR = 'Rossum Admin';
 
     public function iniciar(Request $request): JsonResponse
     {
