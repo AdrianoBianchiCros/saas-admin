@@ -46,7 +46,7 @@ class DuasEtapasTest extends TestCase
 
         $resposta = $this->postJson('/api/auth/duas-etapas/iniciar')->assertOk();
         $chave = $resposta->json('chave');
-        $this->assertStringStartsWith('otpauth://totp/ABianchi%20Admin%3Aadmin%40exemplo.test?secret='.$chave, $resposta->json('uri'));
+        $this->assertStringStartsWith('otpauth://totp/Rossum%20Admin%3Aadmin%40exemplo.test?secret='.$chave, $resposta->json('uri'));
 
         $this->postJson('/api/auth/duas-etapas/ativar', ['codigo' => '000000'])->assertUnprocessable()->assertJsonValidationErrors('codigo');
         $this->getJson('/api/auth/eu')->assertJsonPath('admin.duas_etapas', false);
