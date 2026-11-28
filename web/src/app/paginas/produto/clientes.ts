@@ -61,6 +61,7 @@ import { produtoDaRota, Vocabulario } from './vocabulario';
                   <td>{{ c.dono?.nome ?? '—' }}<br /><small class="texto-suave">{{ c.dono?.email }}</small></td>
                   <td>
                     <span class="etiqueta" [class]="situacoes[c.acesso.situacao].classe">{{ situacoes[c.acesso.situacao].rotulo }}</span>
+                  @if (c.divulgacao) {<span class="etiqueta etiqueta-ok">Divulgação</span>}
                     @if (c.pagamento_informado) {<br /><small class="pix-informado">Pix informado: confirmar</small>}
                   </td>
                   <td>
@@ -73,7 +74,7 @@ import { produtoDaRota, Vocabulario } from './vocabulario';
                   </td>
                   <td>
                     @if (c.ultima_assinatura; as u) {
-                      {{ rotuloPeriodo(u.periodo) }} · {{ +u.valor | currency: 'BRL' }}
+                      @if (u.periodo === 'divulgacao') {Divulgação · grátis} @else { {{ rotuloPeriodo(u.periodo) }} · {{ +u.valor | currency: 'BRL' }} }
                     } @else {
                       —
                     }

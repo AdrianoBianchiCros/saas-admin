@@ -32,6 +32,12 @@ Um login só; no menu do topo aparece cada nicho (Barbearias, Massagistas e os p
   `cd /home4/adri0667/saas/admin && /opt/cpanel/ea-php83/root/usr/bin/php artisan admin:desligar-duas-etapas SEU@EMAIL`;
   entra só com e-mail e senha e ativa de novo.
 
+- **27/11/2026 — plano Divulgação.** Na "Vigência do contrato" do cadastro e da renovação aparece **"Divulgação
+  (parceria, sem mensalidade)"** (a opção vem da API de cada sistema): esconde forma de pagamento, mensalidade e taxa,
+  explica a parceria e o botão vira "Ver termo de parceria (PDF)". Listas e detalhe mostram a etiqueta "Divulgação";
+  o histórico mostra "desde dd/mm, sem vencimento". As regras (sem vencimento, sem faturas, termo de parceria) ficam
+  nos sistemas. Testes: 19 da API e 8 do painel.
+
 - **27/11/2026 — marca Rossum no topo.** O topo do portal mostra "Administração · Rossum" com o logo de
   rossum.com.br (`web/public/logo-rossum.png`) no lugar do "A"; o nome vem de `core/plataforma.ts` (também na tela
   de login). No app autenticador, as verificações em duas etapas ativadas daqui em diante aparecem como
