@@ -32,6 +32,11 @@ Um login só; no menu do topo aparece cada nicho (Barbearias, Massagistas e os p
   `cd /home4/adri0667/saas/admin && /opt/cpanel/ea-php83/root/usr/bin/php artisan admin:desligar-duas-etapas SEU@EMAIL`;
   entra só com e-mail e senha e ativa de novo.
 
+- **27/11/2026 — modo escuro e ícone da Rossum.** Botão de lua/sol no topo, ao lado de "Minha conta": o padrão é
+  claro e a escolha fica salva no navegador (`portal.tema`, `TemaService`; o `index.html` aplica antes de desenhar
+  a página). As cores do escuro são o bloco `:root[data-tema='escuro']` de `styles.scss`, o mesmo da Barbearia.
+  Ícone da aba igual ao de rossum.com.br (`favicon.ico`, `favicon-32.png` e `apple-touch-icon.png` em `web/public`).
+
 - **27/11/2026 — cadastro completo, igual ao dos sistemas.** O portal ganhou o que a área de administrador dos
   sistemas tem desde 23/11: **busca pelo CNPJ** (Receita Federal, OpenCNPJ) preenchendo dados da empresa e endereço,
   **taxa de instalação**, **"Ver contrato (PDF)"** antes de cadastrar e contrato gerado e guardado quando não há anexo,
