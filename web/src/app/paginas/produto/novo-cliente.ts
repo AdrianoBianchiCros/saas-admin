@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgForm } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -119,12 +119,16 @@ const UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', '
         <section class="cartao-secao">
           <h2>Endereço</h2>
           <div class="grade-2">
-            <label class="campo"><span>CEP</span><input name="cep" [(ngModel)]="form.cep" maxlength="9" inputmode="numeric" placeholder="00000-000" /></label>
+            <label class="campo">
+              <span>CEP</span>
+              <input name="cep" [(ngModel)]="form.cep" (ngModelChange)="buscarCep()" (blur)="buscarCep()" maxlength="9" inputmode="numeric" placeholder="00000-000" />
+              @if (cepStatus()) {<small class="texto-suave">{{ cepStatus() }}</small>}
+            </label>
             <label class="campo"><span>Bairro</span><input name="bairro" [(ngModel)]="form.bairro" maxlength="80" /></label>
           </div>
           <label class="campo"><span>Logradouro</span><input name="logradouro" [(ngModel)]="form.logradouro" maxlength="255" /></label>
           <div class="grade-2">
-            <label class="campo"><span>Número</span><input name="numero" [(ngModel)]="form.numero" maxlength="20" /></label>
+            <label class="campo"><span>Número</span><input #campoNumero name="numero" [(ngModel)]="form.numero" maxlength="20" /></label>
             <label class="campo"><span>Complemento</span><input name="complemento" [(ngModel)]="form.complemento" maxlength="80" /></label>
           </div>
           <div class="grade-2">
@@ -215,6 +219,10 @@ export class NovoCliente implements OnInit {
   protected readonly consulta = signal<ConsultaCnpj | null>(null);
   protected readonly ufs = UFS;
   private ultimoConsultado = '';
+  /** Último CEP buscado (ou vindo do CNPJ), para não buscar de novo nem apagar o que já foi preenchido. */
+  private ultimoCep = '';
+  protected readonly cepStatus = signal('');
+  private readonly campoNumero = viewChild<ElementRef<HTMLInputElement>>('campoNumero');
 
   protected form = formularioVazio();
   protected contratacao = contratacaoVazia();
@@ -326,6 +334,9 @@ export class NovoCliente implements OnInit {
         }
         this.form.documento = this.formatarCnpj(c.documento);
         if (this.form.cep.length === 8) this.form.cep = `${this.form.cep.slice(0, 5)}-${this.form.cep.slice(5)}`;
+        // O endereço já veio da Receita: o CEP dele não dispara a busca no ViaCEP.
+        this.ultimoCep = this.form.cep.replace(/\D/g, '');
+        this.cepStatus.set('');
       },
       error: (e) => {
         this.consultando.set(false);
@@ -333,6 +344,38 @@ export class NovoCliente implements OnInit {
         this.erros.set({ ...this.erros(), documento: errosPorCampo(e)['documento'] || mensagemDeErro(e) });
       },
     });
+  }
+
+  /**
+   * Endereço pelo CEP (ViaCEP, serviço público e gratuito), quando o CNPJ não foi informado ou o CEP mudou:
+   * ao completar os 8 números, preenche logradouro, bairro, cidade e UF e leva o cursor para o número.
+   */
+  buscarCep(): void {
+    const cep = this.form.cep.replace(/\D/g, '');
+    if (cep.length !== 8) {
+      if (this.cepStatus() !== 'Buscando endereço…') this.cepStatus.set('');
+      return;
+    }
+    if (cep === this.ultimoCep) return;
+    this.ultimoCep = cep;
+    this.form.cep = `${cep.slice(0, 5)}-${cep.slice(5)}`;
+    this.cepStatus.set('Buscando endereço…');
+    fetch(`https://viacep.com.br/ws/${cep}/json/`)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d: { erro?: boolean | string; logradouro?: string; bairro?: string; localidade?: string; uf?: string }) => {
+        if (cep !== this.form.cep.replace(/\D/g, '')) return; // o CEP mudou enquanto buscava
+        if (d.erro) {
+          this.cepStatus.set('CEP não encontrado. Preencha o endereço à mão.');
+          return;
+        }
+        this.form.logradouro = d.logradouro || this.form.logradouro;
+        this.form.bairro = d.bairro || this.form.bairro;
+        this.form.cidade = d.localidade || this.form.cidade;
+        this.form.uf = d.uf || this.form.uf;
+        this.cepStatus.set('');
+        this.campoNumero()?.nativeElement.focus();
+      })
+      .catch(() => this.cepStatus.set('Não foi possível buscar o CEP agora. Preencha o endereço à mão.'));
   }
 
   private formatarCnpj(d: string): string {
@@ -343,6 +386,8 @@ export class NovoCliente implements OnInit {
     this.form = formularioVazio();
     this.consulta.set(null);
     this.ultimoConsultado = '';
+    this.ultimoCep = '';
+    this.cepStatus.set('');
     this.contratacao = contratacaoVazia();
     this.erro.set('');
     this.erros.set({});

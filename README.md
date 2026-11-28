@@ -32,6 +32,11 @@ Um login só; no menu do topo aparece cada nicho (Barbearias, Massagistas e os p
   `cd /home4/adri0667/saas/admin && /opt/cpanel/ea-php83/root/usr/bin/php artisan admin:desligar-duas-etapas SEU@EMAIL`;
   entra só com e-mail e senha e ativa de novo.
 
+- **27/11/2026 — endereço pelo CEP no cadastro.** Ao completar os 8 números do CEP, o portal busca no **ViaCEP**
+  (serviço público, chamado pelo navegador, como em Configurações dos sistemas) e preenche logradouro, bairro,
+  cidade e UF, levando o cursor ao número. Serve quando o CNPJ não é informado (CPF) ou quando o CEP é trocado; o
+  endereço que veio da busca do CNPJ não é sobrescrito. CEP inexistente ou ViaCEP fora do ar: aviso abaixo do campo.
+
 - **27/11/2026 — modo escuro e ícone da Rossum.** Botão de lua/sol no topo, ao lado de "Minha conta": o padrão é
   claro e a escolha fica salva no navegador (`portal.tema`, `TemaService`; o `index.html` aplica antes de desenhar
   a página). As cores do escuro são o bloco `:root[data-tema='escuro']` de `styles.scss`, o mesmo da Barbearia.
