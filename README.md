@@ -1,7 +1,7 @@
 # Portal Admin — Rossum
 
 Área única do administrador para todos os SaaS (marca Rossum; antes ABianchi Tech): `https://app.rossum.com.br/saas/admin`.
-Um login só; no menu do topo aparece cada nicho (Barbearias, Massagistas e os próximos) com os clientes, contratos e prazos de acesso.
+Um login só; no menu do topo aparece cada nicho (Barbearias, Clínicas, Massagistas e os próximos) com os clientes, contratos e prazos de acesso.
 
 | Pasta | O que é |
 |---|---|
@@ -111,6 +111,11 @@ Um login só; no menu do topo aparece cada nicho (Barbearias, Massagistas e os p
   Massagistas…): um nicho novo em `api/config/produtos.php` entra sozinho no lugar certo, em qualquer posição do
   arquivo. Testes do painel: 10.
 
+- **29/11/2026 — nicho Clínicas.** Bloco `clinica` em `api/config/produtos.php` (`/saas/clinica`, clientes = clínicas,
+  API `.../saas/clinica/api/admin/clinicas`) e as linhas `CLINICA_*` no `.env.example`. No servidor, a primeira
+  publicação da Clínica cria a conta de serviço e grava `CLINICA_URL`, `CLINICA_ADMIN_EMAIL` e `CLINICA_ADMIN_SENHA`
+  no `.env` do portal sozinha (passo "Ligar ao Portal Admin" do `publicar.yml` da Clínica).
+
 ## O que falta
 
 - ⬜ Criar o seu administrador no servidor (`admin:criar`, passo 6 abaixo) e testar a Barbearia pelo portal no navegador.
@@ -152,7 +157,7 @@ Navegador ──► /saas/admin/api/produtos/barbearia/barbearias ──► Port
   fica na tabela `registros` do portal (administrador, produto, ação e resultado).
 - O portal só repassa para `/api/admin/...` do produto e nunca para `auth/` (o login do produto é só dele).
 
-### Incluir um nicho novo (ex.: Clínica)
+### Incluir um nicho novo (ex.: Dentista)
 
 Não precisa mexer nas telas: elas são as mesmas para todos os nichos.
 
@@ -160,7 +165,8 @@ Não precisa mexer nas telas: elas são as mesmas para todos os nichos.
    a conta de serviço no servidor: `php artisan admin:criar portal@rossum.com.br "Portal Admin"` (anote a senha).
 2. `api/config/produtos.php`: copiar um bloco e ajustar `nome` (o que aparece no menu), `recurso` e `item` (caminho
    da lista na API e chave do cliente no JSON) e `cliente` (singular, plural e se é palavra feminina), lendo
-   `CLINICA_URL`, `CLINICA_ADMIN_EMAIL`, `CLINICA_ADMIN_SENHA` do `.env`.
+   `DENTISTA_URL`, `DENTISTA_ADMIN_EMAIL`, `DENTISTA_ADMIN_SENHA` do `.env`. A partir da Clínica, o passo 3 é feito pela
+   primeira publicação do sistema novo (passo "Ligar ao Portal Admin" do `publicar.yml` dele).
 3. No `.env` do portal no servidor, as três linhas e depois `config:clear && config:cache`. Produto sem `url` não
    aparece no menu.
 

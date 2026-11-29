@@ -32,4 +32,14 @@ return [
         'cliente' => ['singular' => 'espaço', 'plural' => 'espaços', 'feminino' => false],
     ],
 
+    'clinica' => [
+        'nome' => 'Clínicas',
+        'url' => env('CLINICA_URL'),
+        'email' => env('CLINICA_ADMIN_EMAIL'),
+        'senha' => env('CLINICA_ADMIN_SENHA'),
+        'recurso' => 'clinicas',
+        'item' => 'clinica',
+        'cliente' => ['singular' => 'clínica', 'plural' => 'clínicas', 'feminino' => true],
+    ],
+
 ];
