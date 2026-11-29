@@ -36,6 +36,12 @@ export const routes: Routes = [
         title: 'Minha conta | Administração',
         loadComponent: () => import('./paginas/minha-conta').then((m) => m.MinhaConta),
       },
+      {
+        // Antes de ':produto', senão "administradores" seria lido como a chave de um produto.
+        path: 'administradores',
+        title: 'Administradores | Administração',
+        loadComponent: () => import('./paginas/administradores').then((m) => m.Administradores),
+      },
       // Cada produto (nicho) do menu: clientes, contrato e prazo de acesso. A chave do produto é o caminho
       // (/barbearia, /massagista...); um nicho novo só precisa entrar em api/config/produtos.php.
       {

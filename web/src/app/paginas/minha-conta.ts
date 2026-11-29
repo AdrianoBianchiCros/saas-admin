@@ -56,6 +56,40 @@ interface Configuracao {
     </div>
 
     <section class="cartao-secao">
+      <h2>Dados de acesso</h2>
+      <p class="texto-suave pequeno">O e-mail é o que você usa para entrar no portal e onde chega o link de "Esqueci a senha".</p>
+
+      @if (erroConta()) {
+        <div class="alerta" role="alert">{{ erroConta() }}</div>
+      }
+
+      <form (ngSubmit)="salvarConta()">
+        <div class="grade-2">
+          <label class="campo">
+            <span>Nome</span>
+            <input type="text" name="nome" [(ngModel)]="conta.nome" autocomplete="name" />
+          </label>
+          <label class="campo">
+            <span>E-mail</span>
+            <input type="email" name="email" [(ngModel)]="conta.email" autocomplete="username" />
+          </label>
+        </div>
+        <div class="campo">
+          <label for="senha-conta"><span>Sua senha atual (para confirmar)</span></label>
+          <div class="campo-senha">
+            <input #sc id="senha-conta" type="password" name="senha-conta" [(ngModel)]="conta.senha" autocomplete="current-password" />
+            <app-ver-senha [campo]="sc" />
+          </div>
+        </div>
+        <div class="rodape-secao">
+          <button class="botao botao-auto" type="submit" [disabled]="salvandoConta()">
+            {{ salvandoConta() ? 'Salvando…' : 'Salvar' }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="cartao-secao">
       <h2>
         Verificação em duas etapas
         @if (sessao.admin()?.duas_etapas) {
@@ -126,6 +160,36 @@ export class MinhaConta {
   protected readonly erro = signal('');
   protected codigo = '';
   protected senha = '';
+
+  protected readonly conta = { nome: this.sessao.admin()?.nome ?? '', email: this.sessao.admin()?.email ?? '', senha: '' };
+  protected readonly salvandoConta = signal(false);
+  protected readonly erroConta = signal('');
+
+  salvarConta(): void {
+    const { nome, email, senha } = this.conta;
+    if (!nome.trim() || !email.trim()) {
+      this.erroConta.set('Informe o nome e o e-mail.');
+      return;
+    }
+    if (!senha) {
+      this.erroConta.set('Digite sua senha atual para confirmar.');
+      return;
+    }
+    this.salvandoConta.set(true);
+    this.erroConta.set('');
+
+    this.sessao.atualizarConta({ nome: nome.trim(), email: email.trim(), senha }).subscribe({
+      next: () => {
+        this.conta.senha = '';
+        this.salvandoConta.set(false);
+        this.aviso.sucesso('Dados de acesso atualizados.');
+      },
+      error: (e) => {
+        this.salvandoConta.set(false);
+        this.erroConta.set(mensagemDeErro(e));
+      },
+    });
+  }
 
   iniciar(): void {
     this.executar(this.sessao.iniciarDuasEtapas(), (r) => {

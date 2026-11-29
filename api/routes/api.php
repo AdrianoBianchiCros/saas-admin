@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdministradorController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DuasEtapasController;
 use App\Http\Controllers\ProdutoController;
@@ -13,6 +14,12 @@ Route::post('auth/redefinir-senha', [AuthController::class, 'redefinirSenha'])->
 Route::middleware(['auth:sanctum', 'admin'])->group(function () {
     Route::get('auth/eu', [AuthController::class, 'eu']);
     Route::post('auth/logout', [AuthController::class, 'logout']);
+    Route::put('auth/conta', [AuthController::class, 'atualizarConta']);
+
+    // Administradores do portal.
+    Route::get('administradores', [AdministradorController::class, 'index']);
+    Route::post('administradores', [AdministradorController::class, 'store']);
+    Route::patch('administradores/{administrador}', [AdministradorController::class, 'update']);
 
     // Verificação em duas etapas (app autenticador) do administrador logado.
     Route::post('auth/duas-etapas/iniciar', [DuasEtapasController::class, 'iniciar']);

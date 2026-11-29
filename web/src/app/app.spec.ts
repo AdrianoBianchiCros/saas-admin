@@ -45,6 +45,15 @@ describe('SessaoService', () => {
     expect(sessao.admin()?.nome).toBe('Adriano');
   });
 
+  it('atualiza o nome e o e-mail mostrados depois de salvar os dados de acesso', () => {
+    sessao.atualizarConta({ nome: 'Adriano B.', email: 'novo@exemplo.test', senha: 'segredo123' }).subscribe();
+    const req = http.expectOne(`${environment.apiUrl}/auth/conta`);
+    expect(req.request.method).toBe('PUT');
+    req.flush({ admin: { id: 1, nome: 'Adriano B.', email: 'novo@exemplo.test', duas_etapas: false } });
+
+    expect(sessao.admin()?.email).toBe('novo@exemplo.test');
+  });
+
   it('busca os produtos do menu uma vez só', () => {
     sessao.produtosCarregados().subscribe();
     sessao.produtosCarregados().subscribe();

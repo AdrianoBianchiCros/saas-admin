@@ -84,6 +84,14 @@ export class SessaoService {
     return this.http.post(`${API}/auth/redefinir-senha`, dados);
   }
 
+  /** Troca o nome e o e-mail de acesso; a senha atual confirma a mudança. */
+  atualizarConta(dados: { nome: string; email: string; senha: string }): Observable<Administrador> {
+    return this.http.put<{ admin: Administrador }>(`${API}/auth/conta`, dados).pipe(
+      map((r) => r.admin),
+      tap((admin) => this._admin.set(admin)),
+    );
+  }
+
   /** Gera a chave nova e o endereço que vai no QR code. */
   iniciarDuasEtapas(): Observable<{ chave: string; uri: string }> {
     return this.http.post<{ chave: string; uri: string }>(`${API}/auth/duas-etapas/iniciar`, {});

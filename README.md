@@ -85,6 +85,14 @@ Um login só; no menu do topo aparece cada nicho (Barbearias, Massagistas e os p
   `APP_URL`. Entrou também o `php artisan email:testar SEU@EMAIL`. Testes: 23 da API e 8 do painel.
   **Falta no servidor:** as linhas `MAIL_*` no `.env` do portal (as mesmas da Barbearia, que já funcionam).
 
+- **29/11/2026 — trocar o e-mail de acesso e cadastrar administradores pelo portal.** Em **Minha conta**, seção
+  "Dados de acesso": troca o nome e o e-mail de login, confirmando com a senha atual (`PUT /api/auth/conta`; e-mail
+  repetido é recusado). Item **Administradores** no menu do topo (`/administradores`): lista com e-mail, duas etapas,
+  situação e data de cadastro; **"Novo administrador"** com nome, e-mail e senha inicial (já entra na hora); e
+  **Desativar/Reativar** (desativar encerra as sessões dele; ninguém desativa a si mesmo). API em
+  `AdministradorController` (`GET/POST /api/administradores`, `PATCH /api/administradores/{id}`). O `admin:criar`
+  continua valendo pelo terminal. Testes: 27 da API e 9 do painel.
+
 ## O que falta
 
 - ⬜ Criar o seu administrador no servidor (`admin:criar`, passo 6 abaixo) e testar a Barbearia pelo portal no navegador.

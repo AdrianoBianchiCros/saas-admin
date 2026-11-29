@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password as SenhaBroker;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 
@@ -144,6 +145,27 @@ class AuthController extends Controller
     public function eu(Request $request): JsonResponse
     {
         return response()->json(['admin' => $this->dados($request->user())]);
+    }
+
+    /** Troca o nome e o e-mail de acesso do administrador logado; pede a senha atual para confirmar. */
+    public function atualizarConta(Request $request): JsonResponse
+    {
+        $admin = $request->user();
+        $dados = $request->validate([
+            'nome' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('administradores', 'email')->ignore($admin->id)],
+            'senha' => ['required', 'string'],
+        ], [
+            'email.unique' => 'Já existe um administrador com este e-mail.',
+        ], ['email' => 'e-mail']);
+
+        if (! Hash::check($dados['senha'], $admin->password)) {
+            throw ValidationException::withMessages(['senha' => 'Senha incorreta.']);
+        }
+
+        $admin->update(['nome' => $dados['nome'], 'email' => $dados['email']]);
+
+        return response()->json(['admin' => $this->dados($admin)]);
     }
 
     public function logout(Request $request): JsonResponse
