@@ -114,6 +114,12 @@ import { CartaoAcesso } from './cartao-acesso';
             <p class="texto-suave">Em aberto. Identificador do Pix: <code>{{ f.txid }}</code></p>
           }
           <div class="rodape-secao">
+            @if (b.dono?.email) {
+              <button class="botao botao-secundario botao-auto" type="button" (click)="reenviarCobranca(b)" [disabled]="salvando()"
+                [title]="'Envia a cobrança para ' + b.dono?.email">
+                Reenviar e-mail de cobrança
+              </button>
+            }
             <button class="botao botao-secundario botao-auto" type="button" (click)="confirmarFatura(f.id)" [disabled]="salvando()">
               Confirmar recebimento e renovar
             </button>
@@ -287,6 +293,21 @@ export class ClienteDetalhe implements OnInit {
         this.erros.set(errosPorCampo(e));
         this.erro.set(mensagemDeErro(e));
         this.salvando.set(false);
+      },
+    });
+  }
+
+  reenviarCobranca(b: DetalheCliente): void {
+    if (!confirm(`Enviar agora o e-mail de cobrança para ${b.dono?.email}?`)) return;
+    this.salvando.set(true);
+    this.api.reenviarCobranca(this.produto(), b.id).subscribe({
+      next: (r) => {
+        this.salvando.set(false);
+        this.aviso.sucesso(r.message);
+      },
+      error: (e) => {
+        this.salvando.set(false);
+        this.aviso.erro(mensagemDeErro(e));
       },
     });
   }

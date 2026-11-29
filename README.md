@@ -93,6 +93,12 @@ Um login só; no menu do topo aparece cada nicho (Barbearias, Massagistas e os p
   `AdministradorController` (`GET/POST /api/administradores`, `PATCH /api/administradores/{id}`). O `admin:criar`
   continua valendo pelo terminal. Testes: 27 da API e 9 do painel.
 
+- **29/11/2026 — "Reenviar e-mail de cobrança" no detalhe do cliente.** Ao lado de "Confirmar recebimento e
+  renovar" (só quando o dono tem e-mail). O portal busca o detalhe do cliente no produto e envia pelo próprio e-mail
+  dele o mesmo aviso dos automáticos, agora com o **valor da fatura** em aberto; funciona em qualquer dia (inclusive
+  vencido e bloqueado, com o texto certo). Recusa plano Divulgação e cliente sem vencimento; fica no registro de
+  ações (`.../reenviar-cobranca`). API: `POST /api/cobrancas/{produto}/{id}`. Testes: 34 da API e 10 do painel.
+
 - **29/11/2026 — avisos de vencimento centralizados no portal e cron único.** O comando `avisos:vencimento` lê a
   lista de clientes de **todos os produtos** (pela API de administrador de cada um) e manda e-mail ao dono quando
   faltam **15, 7, 3 e 1 dia(s), no dia e no dia seguinte** (dias em `config/vencimento.php`), com o botão "Ver minhas

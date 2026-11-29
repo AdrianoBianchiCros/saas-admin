@@ -80,7 +80,19 @@ class Produto
     /** Clientes do produto como a API de administrador devolve (com o dono e o prazo de acesso de cada um). */
     public function clientes(): array
     {
-        $pedir = fn () => $this->http()->withToken($this->token())->get("{$this->url}/api/admin/{$this->recurso}");
+        return $this->obter($this->recurso)[$this->recurso] ?? [];
+    }
+
+    /** Detalhe de um cliente (inclui o dono e a próxima fatura em aberto). */
+    public function cliente(int $id): array
+    {
+        return $this->obter("{$this->recurso}/{$id}");
+    }
+
+    /** GET na API de administrador do produto, entrando de novo se o token tiver expirado. */
+    private function obter(string $caminho): array
+    {
+        $pedir = fn () => $this->http()->withToken($this->token())->get("{$this->url}/api/admin/{$caminho}");
 
         try {
             $resposta = $pedir();
@@ -92,11 +104,14 @@ class Produto
             throw $this->indisponivel();
         }
 
+        if ($resposta->status() === 404) {
+            throw new HttpException(404, 'Cliente não encontrado.');
+        }
         if (! $resposta->successful()) {
-            throw new HttpException(502, "O sistema {$this->nome} respondeu {$resposta->status()} ao listar os clientes.");
+            throw new HttpException(502, "O sistema {$this->nome} respondeu {$resposta->status()} ao buscar os clientes.");
         }
 
-        return $resposta->json($this->recurso) ?? [];
+        return $resposta->json() ?? [];
     }
 
     /** Painel do cliente no produto (a tela de faturas fica em {painel}/assinatura). */

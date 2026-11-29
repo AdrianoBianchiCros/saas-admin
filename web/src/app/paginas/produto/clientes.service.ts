@@ -187,6 +187,11 @@ export class ClientesService {
     return this.http.post<DetalheCliente>(`${this.api(p)}/faturas/${faturaId}/confirmar`, {});
   }
 
+  /** Reenvia ao dono o e-mail de cobrança (enviado pelo portal, com o valor da fatura em aberto). */
+  reenviarCobranca(p: Produto, id: number): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${environment.apiUrl}/cobrancas/${p.chave}/${id}`, {});
+  }
+
   /** Tira o cliente do ar (página, painéis e links); os dados ficam guardados. */
   excluir(p: Produto, id: number): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(`${this.api(p)}/${p.recurso}/${id}`);

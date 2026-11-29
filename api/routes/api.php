@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdministradorController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CobrancaController;
 use App\Http\Controllers\DuasEtapasController;
 use App\Http\Controllers\ProdutoController;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,9 @@ Route::middleware(['auth:sanctum', 'admin'])->group(function () {
     Route::post('auth/duas-etapas/iniciar', [DuasEtapasController::class, 'iniciar']);
     Route::post('auth/duas-etapas/ativar', [DuasEtapasController::class, 'ativar']);
     Route::post('auth/duas-etapas/desativar', [DuasEtapasController::class, 'desativar']);
+
+    // Reenvio do e-mail de cobrança ao dono de um cliente (enviado pelo próprio portal).
+    Route::post('cobrancas/{produto}/{id}', [CobrancaController::class, 'reenviar'])->whereNumber('id');
 
     // Menu do portal e repasse para a área de administrador de cada produto.
     Route::get('produtos', [ProdutoController::class, 'index']);
