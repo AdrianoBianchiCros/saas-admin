@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
 Route::post('auth/codigo', [AuthController::class, 'codigo'])->middleware('throttle:codigo');
+Route::post('auth/esqueci-senha', [AuthController::class, 'esqueciSenha'])->middleware('throttle:senha');
+Route::post('auth/redefinir-senha', [AuthController::class, 'redefinirSenha'])->middleware('throttle:senha');
 
 Route::middleware(['auth:sanctum', 'admin'])->group(function () {
     Route::get('auth/eu', [AuthController::class, 'eu']);

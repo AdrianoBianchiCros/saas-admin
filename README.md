@@ -76,9 +76,19 @@ Um login só; no menu do topo aparece cada nicho (Barbearias, Massagistas e os p
   a contagem ("3 barbearias cadastradas") e o botão **"Ver barbearias →"** / **"Ver espaços →"**, no lugar do link
   azul. O "Abrir" da lista "Pedem atenção" virou botão pequeno de contorno. Testes do painel: 8.
 
+- **29/11/2026 — "Esqueci a senha" no portal.** Link abaixo da senha na tela de login → `/esqueci-senha` (informa o
+  e-mail) → e-mail com o link `/redefinir-senha?token=…&email=…` → nova senha → volta ao login com "Senha alterada".
+  Mesmo comportamento da Barbearia: responde igual exista ou não o e-mail, só envia para administrador ativo, pede
+  para aguardar 1 min entre pedidos, responde 503 se o servidor de e-mail recusar (erro no `laravel.log`), link vale
+  60 min e uma vez só, e a troca encerra as sessões abertas (a verificação em duas etapas continua valendo no login).
+  Tabela nova `password_reset_tokens` (a publicação roda a migration). O link usa `PAINEL_URL` ou, sem ele, o
+  `APP_URL`. Entrou também o `php artisan email:testar SEU@EMAIL`. Testes: 23 da API e 8 do painel.
+  **Falta no servidor:** as linhas `MAIL_*` no `.env` do portal (as mesmas da Barbearia, que já funcionam).
+
 ## O que falta
 
 - ⬜ Criar o seu administrador no servidor (`admin:criar`, passo 6 abaixo) e testar a Barbearia pelo portal no navegador.
+- ⬜ Colocar as linhas `MAIL_*` no `.env` do portal e testar o "Esqueci a senha" (`email:testar` antes).
 - ⬜ Deixar o repositório `saas-admin` privado (está público).
 - ⬜ Desativar o `/painel/admin` antigo da Barbearia (redirecionar para o portal) quando o portal estiver no ar.
 - ⬜ Tela para ver o registro de ações (`registros`): hoje só fica gravado no banco.
@@ -189,6 +199,9 @@ O workflow usa o environment `producao` (é criado sozinho na primeira execuçã
    - `DB_CONNECTION=mysql`, `DB_HOST=localhost`, `DB_DATABASE=adri0667_admin`, `DB_USERNAME=adri0667_abianchi`,
      `DB_PASSWORD="..."` (**entre aspas**, lição da Barbearia);
    - `FRONTEND_URL=https://app.rossum.com.br`;
+   - e-mail do "Esqueci a senha" (mesmos valores da Barbearia): `MAIL_MAILER=smtp`, `MAIL_HOST=smtp.titan.email`,
+     `MAIL_PORT=465`, `MAIL_SCHEME=smtps`, `MAIL_USERNAME` e `MAIL_FROM_ADDRESS` = `nao-responda@rossum.com.br`,
+     `MAIL_PASSWORD='...'` (**senha de app** do Titan, entre aspas simples), `MAIL_FROM_NAME="Rossum"`;
    - `BARBEARIA_URL=https://app.rossum.com.br/saas/barbearia`, `BARBEARIA_ADMIN_EMAIL=portal@rossum.com.br`,
      `BARBEARIA_ADMIN_SENHA='...'` (a senha do passo 3, entre aspas simples).
 5. **Primeira publicação:** rodar à mão em Actions › Publicar na HostGator › Run workflow. Ela envia o código, o

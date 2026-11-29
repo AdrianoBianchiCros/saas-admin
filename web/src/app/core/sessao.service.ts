@@ -74,6 +74,16 @@ export class SessaoService {
       .pipe(map((r) => this.guardar(r)));
   }
 
+  /** "Esqueci a senha": pede o link de redefinição por e-mail. */
+  esqueciSenha(email: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${API}/auth/esqueci-senha`, { email });
+  }
+
+  /** Nova senha a partir do link do e-mail; o servidor encerra todas as sessões do administrador. */
+  redefinirSenha(dados: { token: string; email: string; password: string; password_confirmation: string }): Observable<unknown> {
+    return this.http.post(`${API}/auth/redefinir-senha`, dados);
+  }
+
   /** Gera a chave nova e o endereço que vai no QR code. */
   iniciarDuasEtapas(): Observable<{ chave: string; uri: string }> {
     return this.http.post<{ chave: string; uri: string }>(`${API}/auth/duas-etapas/iniciar`, {});

@@ -54,6 +54,10 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Endereço das telas do portal, usado no link do e-mail de "Esqueci a senha". Em produção é o próprio
+    // APP_URL (app.rossum.com.br/saas/admin); no PC as telas rodam em outra porta (ng serve).
+    'painel_url' => env('PAINEL_URL', env('APP_URL', 'http://localhost')),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

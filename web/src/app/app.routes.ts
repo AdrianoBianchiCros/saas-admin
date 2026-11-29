@@ -9,6 +9,18 @@ export const routes: Routes = [
     loadComponent: () => import('./paginas/admin-login').then((m) => m.AdminLogin),
   },
   {
+    path: 'esqueci-senha',
+    canActivate: [somenteVisitante],
+    title: 'Esqueci a senha | Administração',
+    loadComponent: () => import('./paginas/esqueci-senha').then((m) => m.EsqueciSenha),
+  },
+  {
+    // Sem o guard de visitante: o link do e-mail abre mesmo com uma sessão aberta.
+    path: 'redefinir-senha',
+    title: 'Nova senha | Administração',
+    loadComponent: () => import('./paginas/redefinir-senha').then((m) => m.RedefinirSenha),
+  },
+  {
     path: '',
     canActivate: [exigeLogin],
     loadComponent: () => import('./paginas/admin-shell').then((m) => m.AdminShell),

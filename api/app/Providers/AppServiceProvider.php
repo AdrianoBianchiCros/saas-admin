@@ -37,5 +37,11 @@ class AppServiceProvider extends ServiceProvider
             ->response(fn () => response()->json([
                 'message' => 'Muitas tentativas de código. Aguarde um minuto e tente novamente.',
             ], 429)));
+
+        // Esqueci a senha / redefinir: evita disparar e-mails em massa e testar links por força bruta.
+        RateLimiter::for('senha', fn (Request $request) => Limit::perHour(10)->by($request->ip())
+            ->response(fn () => response()->json([
+                'message' => 'Muitas tentativas seguidas. Aguarde um pouco e tente novamente.',
+            ], 429)));
     }
 }
