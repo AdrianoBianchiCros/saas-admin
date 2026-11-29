@@ -93,6 +93,10 @@ Um login só; no menu do topo aparece cada nicho (Barbearias, Massagistas e os p
   `AdministradorController` (`GET/POST /api/administradores`, `PATCH /api/administradores/{id}`). O `admin:criar`
   continua valendo pelo terminal. Testes: 27 da API e 9 do painel.
 
+- **29/11/2026 — ordem do menu.** Início, Administradores e depois os sistemas em ordem alfabética (Barbearias,
+  Massagistas…): um nicho novo em `api/config/produtos.php` entra sozinho no lugar certo, em qualquer posição do
+  arquivo. Testes do painel: 10.
+
 ## O que falta
 
 - ⬜ Criar o seu administrador no servidor (`admin:criar`, passo 6 abaixo) e testar a Barbearia pelo portal no navegador.

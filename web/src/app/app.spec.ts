@@ -62,6 +62,14 @@ describe('SessaoService', () => {
     expect(sessao.produtos()).toEqual([BARBEARIA]);
   });
 
+  it('mostra os produtos do menu em ordem alfabética, mesmo com um nicho novo no fim da configuração', () => {
+    const CLINICA = { ...BARBEARIA, chave: 'clinica', nome: 'Clínicas' };
+    sessao.produtosCarregados().subscribe();
+    http.expectOne(`${environment.apiUrl}/produtos`).flush({ produtos: [MASSAGISTA, BARBEARIA, CLINICA] });
+
+    expect(sessao.produtos().map((p) => p.nome)).toEqual(['Barbearias', 'Clínicas', 'Massagistas']);
+  });
+
   it('limpa a sessão ao sair', () => {
     localStorage.setItem('portal.token', 'tok');
     sessao.limpar();

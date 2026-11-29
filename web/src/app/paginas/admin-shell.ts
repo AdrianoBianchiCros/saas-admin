@@ -23,10 +23,10 @@ const ICONES = {
       </a>
       <nav>
         <a routerLink="/" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }">Início</a>
+        <a routerLink="/administradores" routerLinkActive="ativo">Administradores</a>
         @for (p of sessao.produtos(); track p.chave) {
           <a [routerLink]="['/', p.chave]" routerLinkActive="ativo">{{ p.nome }}</a>
         }
-        <a routerLink="/administradores" routerLinkActive="ativo">Administradores</a>
       </nav>
       <div class="topo-admin-usuario">
         <small>{{ sessao.admin()?.nome }}</small>

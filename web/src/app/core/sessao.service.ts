@@ -133,10 +133,10 @@ export class SessaoService {
     );
   }
 
-  /** Produtos do menu, buscados uma vez por sessão. */
+  /** Produtos do menu, buscados uma vez por sessão, em ordem alfabética (um nicho novo entra no lugar certo). */
   produtosCarregados(): Observable<Produto[]> {
     this.produtos$ ??= this.http.get<{ produtos: Produto[] }>(`${API}/produtos`).pipe(
-      map((r) => r.produtos),
+      map((r) => [...r.produtos].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))),
       tap((p) => this._produtos.set(p)),
       catchError(() => {
         this.produtos$ = undefined;
