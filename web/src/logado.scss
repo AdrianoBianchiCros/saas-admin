@@ -1183,3 +1183,52 @@ fieldset {
     color: var(--cor-erro);
   }
 }
+
+// ---------- Início do portal ----------
+.cabecalho-produto {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 32px 0 12px;
+
+  .cabecalho-pagina + & {
+    margin-top: 0;
+  }
+
+  h2 {
+    margin: 0;
+  }
+
+  p {
+    margin: 2px 0 0;
+  }
+}
+
+.botao-produto {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  white-space: nowrap;
+
+  svg {
+    transition: transform var(--transicao);
+  }
+
+  &:hover svg {
+    transform: translateX(2px);
+  }
+}
+
+.botao-pequeno {
+  display: inline-block;
+  padding: 4px 12px;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.conteudo h2.titulo-secao {
+  margin-top: 32px;
+}

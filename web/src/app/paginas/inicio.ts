@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 import { ResumoAcesso, SITUACOES_ACESSO } from '../core/acesso';
 import { mensagemDeErro } from '../core/erros';
-import { SessaoService } from '../core/sessao.service';
+import { Produto, SessaoService } from '../core/sessao.service';
 import { ClientesService } from './produto/clientes.service';
 
 /** Cliente de qualquer produto, no formato usado pelo resumo. */
@@ -14,9 +14,7 @@ interface Cliente {
   acesso: ResumoAcesso;
 }
 
-interface ResumoProduto {
-  chave: string;
-  nome: string;
+interface ResumoProduto extends Produto {
   clientes: Cliente[];
   erro: string;
 }
@@ -40,9 +38,18 @@ const ATENCAO = ['vencendo', 'carencia', 'vencida', 'suspensa'];
       <div class="vazio">Carregando…</div>
     } @else {
       @for (p of resumos(); track p.chave) {
-        <h2>
-          <a class="botao-link" [routerLink]="['/', p.chave]">{{ p.nome }}</a>
-        </h2>
+        <div class="cabecalho-produto">
+          <div>
+            <h2>{{ p.nome }}</h2>
+            @if (!p.erro) {
+              <p class="texto-suave pequeno">{{ cadastrados(p) }}</p>
+            }
+          </div>
+          <a class="botao botao-secundario botao-produto" [routerLink]="['/', p.chave]">
+            Ver {{ p.plural }}
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
+        </div>
         @if (p.erro) {
           <div class="alerta" role="alert">{{ p.erro }}</div>
         } @else {
@@ -59,7 +66,7 @@ const ATENCAO = ['vencendo', 'carencia', 'vencida', 'suspensa'];
         <div class="vazio">Nenhum sistema configurado no portal.</div>
       }
 
-      <h2>Pedem atenção</h2>
+      <h2 class="titulo-secao">Pedem atenção</h2>
       @if (atencao().length === 0) {
         <div class="vazio">Nenhum cliente vencendo, em carência, bloqueado ou suspenso.</div>
       } @else {
@@ -81,7 +88,7 @@ const ATENCAO = ['vencendo', 'carencia', 'vencida', 'suspensa'];
                       —
                     }
                   </td>
-                  <td class="acoes"><a class="botao-link" [routerLink]="['/', c.produto.chave, c.cliente.id]">Abrir</a></td>
+                  <td class="acoes"><a class="botao botao-secundario botao-pequeno" [routerLink]="['/', c.produto.chave, c.cliente.id]">Abrir</a></td>
                 </tr>
               }
             </tbody>
@@ -125,6 +132,14 @@ export class Inicio implements OnInit {
           });
       }
     });
+  }
+
+  /** Ex.: "3 barbearias cadastradas", "1 espaço cadastrado". */
+  cadastrados(p: ResumoProduto): string {
+    const n = p.clientes.length;
+    const palavra = n === 1 ? p.singular : p.plural;
+    const sufixo = (p.feminino ? 'a' : 'o') + (n === 1 ? '' : 's');
+    return `${n} ${palavra} cadastrad${sufixo}`;
   }
 
   contar(p: ResumoProduto, ...situacoes: string[]): number {

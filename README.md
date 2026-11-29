@@ -72,6 +72,10 @@ Um login só; no menu do topo aparece cada nicho (Barbearias, Massagistas e os p
   **Falta no servidor:** conta de serviço na Massagista e as linhas `MASSAGISTA_*` no `.env` do portal; trocar
   `BARBEARIA_URL` para o domínio novo (veja "Incluir um nicho novo").
 
+- **29/11/2026 — Início com botões no lugar dos links.** Cada sistema do Início ganhou um cabeçalho com o nome,
+  a contagem ("3 barbearias cadastradas") e o botão **"Ver barbearias →"** / **"Ver espaços →"**, no lugar do link
+  azul. O "Abrir" da lista "Pedem atenção" virou botão pequeno de contorno. Testes do painel: 8.
+
 ## O que falta
 
 - ⬜ Criar o seu administrador no servidor (`admin:criar`, passo 6 abaixo) e testar a Barbearia pelo portal no navegador.
