@@ -93,6 +93,14 @@ Um login só; no menu do topo aparece cada nicho (Barbearias, Massagistas e os p
   `AdministradorController` (`GET/POST /api/administradores`, `PATCH /api/administradores/{id}`). O `admin:criar`
   continua valendo pelo terminal. Testes: 27 da API e 9 do painel.
 
+- **29/11/2026 — avisos de vencimento centralizados no portal e cron único.** O comando `avisos:vencimento` lê a
+  lista de clientes de **todos os produtos** (pela API de administrador de cada um) e manda e-mail ao dono quando
+  faltam **15, 7, 3 e 1 dia(s), no dia e no dia seguinte** (dias em `config/vencimento.php`), com o botão "Ver minhas
+  faturas" (`{url do produto}/painel/assinatura`). Pula cliente desativado, do plano Divulgação ou sem e-mail do dono.
+  Roda de hora em hora das 9h às 20h; a tabela `avisos_vencimento` garante que cada aviso sai **uma vez só** e, se o
+  e-mail ou um produto falhar, tenta de novo na hora seguinte. Um SaaS novo em `config/produtos.php` entra sozinho.
+  A Barbearia e a Massagista deixaram de agendar o `assinaturas:avisos` (evita e-mail duplicado). Testes: 31 da API.
+
 - **29/11/2026 — ordem do menu.** Início, Administradores e depois os sistemas em ordem alfabética (Barbearias,
   Massagistas…): um nicho novo em `api/config/produtos.php` entra sozinho no lugar certo, em qualquer posição do
   arquivo. Testes do painel: 10.
@@ -100,10 +108,25 @@ Um login só; no menu do topo aparece cada nicho (Barbearias, Massagistas e os p
 ## O que falta
 
 - ⬜ Criar o seu administrador no servidor (`admin:criar`, passo 6 abaixo) e testar a Barbearia pelo portal no navegador.
+- ⬜ Trocar o cron do cPanel pela linha única (seção "Cron único") e conferir com `php artisan schedule:list`.
 - ⬜ Colocar as linhas `MAIL_*` no `.env` do portal e testar o "Esqueci a senha" (`email:testar` antes).
 - ⬜ Deixar o repositório `saas-admin` privado (está público).
 - ⬜ Desativar o `/painel/admin` antigo da Barbearia (redirecionar para o portal) quando o portal estiver no ar.
 - ⬜ Tela para ver o registro de ações (`registros`): hoje só fica gravado no banco.
+
+## Cron único (todos os SaaS)
+
+Um cron só no cPanel (Cron Jobs › **Uma vez por minuto**, `* * * * *`) roda o agendador de **todas** as pastas de
+`/home4/adri0667/saas/` (portal, Barbearia, Massagista e qualquer SaaS novo, sem mexer no cPanel), cada uma em paralelo:
+
+```
+for d in /home4/adri0667/saas/*/; do [ -f "${d}artisan" ] && (cd "$d" && /opt/cpanel/ea-php83/root/usr/bin/php artisan schedule:run > /dev/null 2>&1 &); done
+```
+
+- **Portal:** avisos de vencimento da mensalidade de todos os produtos (`avisos:vencimento`, de hora em hora, 9h–20h).
+- **Cada produto:** lembretes de WhatsApp (5 em 5 min) e a fila de e-mails (`queue:work`, todo minuto).
+- Conferir: `cd /home4/adri0667/saas/admin && php artisan schedule:list` (e o mesmo em cada pasta).
+- Testar os avisos na hora: `php artisan avisos:vencimento` na pasta do portal (responde quantos enviou).
 
 ## Como funciona
 

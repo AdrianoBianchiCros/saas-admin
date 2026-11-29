@@ -77,6 +77,34 @@ class Produto
         return $resposta;
     }
 
+    /** Clientes do produto como a API de administrador devolve (com o dono e o prazo de acesso de cada um). */
+    public function clientes(): array
+    {
+        $pedir = fn () => $this->http()->withToken($this->token())->get("{$this->url}/api/admin/{$this->recurso}");
+
+        try {
+            $resposta = $pedir();
+            if ($resposta->status() === 401) {
+                Cache::forget($this->chaveCache());
+                $resposta = $pedir();
+            }
+        } catch (ConnectionException) {
+            throw $this->indisponivel();
+        }
+
+        if (! $resposta->successful()) {
+            throw new HttpException(502, "O sistema {$this->nome} respondeu {$resposta->status()} ao listar os clientes.");
+        }
+
+        return $resposta->json($this->recurso) ?? [];
+    }
+
+    /** Painel do cliente no produto (a tela de faturas fica em {painel}/assinatura). */
+    public function painelUrl(): string
+    {
+        return "{$this->url}/painel";
+    }
+
     private function enviar(Request $request, string $caminho, string $token): Response
     {
         $url = "{$this->url}/api/admin/{$caminho}";
